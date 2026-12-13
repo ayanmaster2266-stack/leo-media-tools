@@ -13,7 +13,6 @@ import type { Request, Response, NextFunction } from 'express';
 import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
 import multer from 'multer';
-import { createServer as createViteServer } from 'vite';
 
 const execFileAsync = promisify(execFile);
 
@@ -1492,6 +1491,16 @@ async function startServer(): Promise<void> {
     res.status(400).json({ error: err.message || 'Invalid request.' });
   });
 
+  // Health check endpoint for Render
+  app.get('/healthz', (_req: Request, res: Response) => {
+    res.json({ ok: true, ffmpegAvailable });
+  });
+
+  // Unknown API routes return JSON 404
+  app.use('/api', (_req: Request, res: Response) => {
+    res.status(404).json({ error: 'API endpoint not found.' });
+  });
+
   if (IS_PROD) {
     const distDir = path.resolve(process.cwd(), 'dist');
     app.use(express.static(distDir));
@@ -1499,6 +1508,7 @@ async function startServer(): Promise<void> {
       res.sendFile(path.join(distDir, 'index.html'));
     });
   } else {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
