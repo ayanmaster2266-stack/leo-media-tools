@@ -1,0 +1,6 @@
+{
+  "name": "Leo Media Tools",
+  "description": "Fast, simple and secure online tools to process, convert, and manage video and audio files. Powered by Leo Lan AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
